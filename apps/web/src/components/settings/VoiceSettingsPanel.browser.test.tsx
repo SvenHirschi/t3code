@@ -305,6 +305,7 @@ it("tests the selected model after download and preserves its transcript across 
       await vi.mocked(useEnvironmentSpeechInput).withImplementation(
         (input) => ({
           available: true,
+          rawAudio: false,
           status,
           transcriptionEnvironmentId: target.environmentId,
           transcriptionEnvironmentLabel: target.label,
@@ -337,6 +338,7 @@ it("tests the selected model after download and preserves its transcript across 
           submitAfterDictation: () => {},
           stop: async () => {},
           prewarm: () => {},
+          microphoneHover: undefined,
           bindRecording: () => ({ stop: async () => {}, cancel: () => {} }),
           cancel: () => {},
           skipPostProcessing: () => {},

@@ -1,6 +1,6 @@
 import { ReadAloudSettingsSection } from "./ReadAloudSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m } from "~/i18n/messages";
+
 import {
   cancelEnvironmentSpeechModelDownload,
   downloadEnvironmentSpeechModel,
@@ -81,6 +81,7 @@ import {
   chooseAudioDestination,
   chooseTranscriptCleanup,
   useCleanupGrant,
+  useRawAudioChoice,
 } from "../../speech/voiceConsent";
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
 import { runEnvironmentSpeech } from "../../speech/runEnvironmentSpeech";
@@ -672,6 +673,7 @@ function CleanupModelRow() {
 }
 
 function useVoiceModels(prepared: PreparedConnection | null) {
+  const m = useMessages();
   const gt = useGT();
   const canManage = useEnvironmentScope(prepared?.environmentId ?? null, AuthSettingsWriteScope);
   const [models, setModels] = useState<readonly EnvironmentSpeechModel[]>([]);
@@ -1396,6 +1398,7 @@ function TranscriptionTest(props: {
 }
 
 export function VoiceSettingsPanel() {
+  const [rawAudio, setRawAudio] = useRawAudioChoice();
   const messages = useMessages();
   const setting = useSearchableSetting();
   const gt = useGT();
@@ -1505,6 +1508,7 @@ export function VoiceSettingsPanel() {
   const advancedTargetIds = [
     "voice-input",
     "voice-microphone",
+    "voice-prewarm-microphone",
     "microphone-test",
     "dictation-shortcut-mode",
     "speech-silence-filtering",
@@ -1804,6 +1808,18 @@ export function VoiceSettingsPanel() {
             />
           }
         />
+        <SettingsRow
+          {...setting("voice-raw-audio")}
+          devicePreference
+          description={gt`Attach a recording instead of transcribing it when the model supports audio.`}
+          control={
+            <Switch
+              aria-label={gt`Raw audio`}
+              checked={rawAudio === true}
+              onCheckedChange={setRawAudio}
+            />
+          }
+        />
         <AdvancedSettings targetIds={advancedTargetIds} keepsState>
           <AdvancedGroup id="voice-input" title={gt`Microphone`}>
             <SettingsRow
@@ -1835,6 +1851,21 @@ export function VoiceSettingsPanel() {
                 <MicrophoneOrderList order={order} devices={microphones} />
               </div>
             </SettingsRow>
+            <SettingsRow
+              {...setting("voice-prewarm-microphone")}
+              devicePreference
+              title={gt`Warm up microphone on hover`}
+              description={gt`Buffers audio on hover so you can speak right away.`}
+              control={
+                <Switch
+                  aria-label={gt`Warm up microphone on hover`}
+                  checked={settings.voicePrewarmMicrophone}
+                  onCheckedChange={(checked) =>
+                    void updateClientSettings({ voicePrewarmMicrophone: checked })
+                  }
+                />
+              }
+            />
             <MicrophoneTest
               key={selectedMicrophone}
               microphoneId={selectedMicrophone}
